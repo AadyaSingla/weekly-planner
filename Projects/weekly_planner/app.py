@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, session
 from models import db, Meeting, TodoTask, MealItem
 from datetime import date, timedelta, datetime
 from sqlalchemy import text, inspect as db_inspect
@@ -27,6 +27,34 @@ def _ensure_schema():
             db.create_all()
             run_migrations()
         app._schema_ready = True
+
+
+@app.before_request
+def require_login():
+    if not os.environ.get('PASSWORD'):
+        return  # no password set — local dev, skip
+    if request.path.startswith('/static') or request.endpoint in ('login', 'logout'):
+        return
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    error = None
+    if request.method == 'POST':
+        if request.form.get('password') == os.environ.get('PASSWORD'):
+            session['logged_in'] = True
+            session.permanent = True
+            return redirect(url_for('index'))
+        error = 'Wrong password — try again'
+    return render_template('login.html', error=error)
+
+
+@app.route('/logout')
+def logout():
+    session.clear()
+    return redirect(url_for('login'))
 
 
 def run_migrations():

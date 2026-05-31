@@ -18,6 +18,7 @@
         <h1>Weekly Planner</h1>
         <span class="header-divider"></span>
         <span class="header-sub">Stay organized, stay ahead</span>
+        <a href="{{ url_for('logout') }}" class="btn-logout" title="Log out">&#x2715;</a>
     </header>
     <main>
         {% block content %}{% endblock %}

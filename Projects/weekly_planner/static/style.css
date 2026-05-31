@@ -80,7 +80,58 @@ header h1 {
     color: rgba(232,244,245,0.38);
 }
 
+.btn-logout {
+    margin-left: auto;
+    color: rgba(232,244,245,0.35);
+    font-size: 0.75rem;
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: var(--r-sm);
+    transition: all 0.12s;
+}
+.btn-logout:hover { color: #fff; background: rgba(255,255,255,0.1); }
+
 main { padding: 20px 28px; max-width: 1600px; }
+
+/* ── Login page ── */
+.login-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 52px);
+    padding: 20px;
+}
+.login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh);
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+}
+.login-icon { font-size: 2rem; margin-bottom: 12px; }
+.login-card h2 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+}
+.login-sub { font-size: 0.82rem; color: var(--ink-4); margin-bottom: 24px; }
+.login-field { width: 100%; margin-bottom: 10px; font-size: 1rem; text-align: center; }
+.login-error { color: var(--red); font-size: 0.8rem; margin-bottom: 10px; }
+.btn-login {
+    width: 100%;
+    background: var(--teal-dark);
+    color: #fff;
+    padding: 11px;
+    font-size: 0.9rem;
+    justify-content: center;
+    border-radius: var(--r-sm);
+}
+.btn-login:hover { background: var(--teal); }
 
 /* ── Buttons ── */
 .btn {
