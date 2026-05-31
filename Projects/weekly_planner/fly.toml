@@ -1,0 +1,27 @@
+# Fly.io deployment config for Weekly Planner
+# Run `fly launch` the first time, then `fly deploy` for updates.
+# Set secret: fly secrets set SECRET_KEY=$(openssl rand -hex 32)
+
+app = "weekly-planner"   # change to your unique app name after `fly launch`
+primary_region = "ams"   # closest free region to Europe; change if needed
+
+[build]
+
+[env]
+  DATABASE_URL = "sqlite:////data/planner.db"
+
+[mounts]
+  source = "planner_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1

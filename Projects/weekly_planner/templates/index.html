@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="week-nav">
+    <a href="{{ url_for('index', offset=offset - 1) }}" class="btn btn-nav">&#8592; Prev</a>
+    <span class="week-label">
+        {{ week_start.strftime('%d %b') }} &ndash; {{ week_end.strftime('%d %b %Y') }}
+        {% if offset == 0 %}<span class="badge badge-today">This Week</span>{% endif %}
+        {% if offset > 0 %}<span class="badge badge-future">Future</span>{% endif %}
+    </span>
+    <a href="{{ url_for('index', offset=offset + 1) }}" class="btn btn-nav">Next &#8594;</a>
+    {% if offset != 0 %}
+    <a href="{{ url_for('index', offset=0) }}" class="btn btn-jump">Today</a>
+    {% endif %}
+</div>
+
+<div class="week-table">
+
+    <!-- Column headers -->
+    <div class="week-col-headers">
+        <div class="ch-day"></div>
+        <div class="ch-todos">
+            <span class="ch-icon">&#10003;</span> Tasks
+        </div>
+        <div class="ch-meetings">
+            <span class="ch-icon">&#9670;</span> Meetings
+            <div class="meeting-filters">
+                <button class="mf-btn active" data-filter="all">All</button>
+                <button class="mf-btn" data-filter="work">Work</button>
+                <button class="mf-btn" data-filter="important">Important</button>
+                <button class="mf-btn" data-filter="personal">Personal</button>
+            </div>
+        </div>
+        <div class="ch-meals">
+            <span class="ch-icon">&#9671;</span> Meals
+        </div>
+    </div>
+
+    <!-- Day rows -->
+    {% for day in days %}
+    <div class="day-row{% if day.date == today %} today{% endif %}{% if day.date < today %} past{% endif %}">
+
+        <!-- Day label -->
+        <a href="{{ url_for('edit_day', day_str=day.date.strftime('%Y-%m-%d'), offset=offset) }}" class="day-col">
+            <div class="day-name">{{ day.label[:3].upper() }}</div>
+            <div class="day-num">{{ day.date.day }}</div>
+            <div class="day-month">{{ day.date.strftime('%b') }}</div>
+            {% if day.date == today %}<div class="today-dot"></div>{% endif %}
+        </a>
+
+        <!-- Todos (highlighted) -->
+        <div class="todos-col">
+            {% if day.todos %}
+            <ul class="checklist">
+                {% for task in day.todos %}
+                <li class="check-item{% if task.done %} done{% endif %}">
+                    <span class="check-box">{% if task.done %}&#10003;{% endif %}</span>
+                    <span class="check-label">{{ task.title }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <span class="col-empty">No tasks planned</span>
+            {% endif %}
+        </div>
+
+        <!-- Meetings -->
+        <div class="meetings-col">
+            {% if day.meetings %}
+            <ul class="meeting-items">
+                {% for m in day.meetings %}
+                <li class="meeting-row" data-cat="{{ m.category or 'general' }}">
+                    <span class="cat-pill cat-{{ m.category or 'general' }}">{{ (m.category or 'general')|capitalize }}</span>
+                    <span class="m-content">
+                        {% if m.time_str %}<span class="m-time">{{ m.time_str }}{% if m.time_end %} – {{ m.time_end }}{% endif %}</span>{% endif %}
+                        <span class="m-title">{{ m.title }}</span>
+                        {% if m.notes %}<span class="m-notes">{{ m.notes }}</span>{% endif %}
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <span class="col-empty">No meetings</span>
+            {% endif %}
+        </div>
+
+        <!-- Meals -->
+        <div class="meals-col">
+            {% if day.meal_items %}
+            <ul class="checklist">
+                {% for item in day.meal_items %}
+                <li class="check-item{% if item.done %} done{% endif %}">
+                    <span class="check-box">{% if item.done %}&#10003;{% endif %}</span>
+                    <span class="check-label">{{ item.title }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <span class="col-empty">&#8212;</span>
+            {% endif %}
+        </div>
+
+    </div>
+    {% endfor %}
+
+</div>
+
+<script>
+const mfBtns = document.querySelectorAll('.mf-btn');
+mfBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        mfBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.meeting-row').forEach(row => {
+            row.style.display = (f === 'all' || row.dataset.cat === f) ? '' : 'none';
+        });
+    });
+});
+</script>
+
+{% endblock %}

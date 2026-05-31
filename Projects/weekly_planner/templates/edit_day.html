@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="edit-header">
+    <a href="{{ url_for('index', offset=offset) }}" class="btn btn-back">&#8592; Back</a>
+
+    <div class="edit-title-nav">
+        <a href="{{ url_for('edit_day', day_str=prev_day.strftime('%Y-%m-%d'), offset=prev_offset) }}"
+           class="btn btn-nav btn-prev-next" title="Previous day">&#8592;</a>
+        <div class="edit-title">
+            <h2>{{ day_label }}</h2>
+            <span class="edit-date">{{ day_date.strftime('%d %B %Y') }}</span>
+        </div>
+        <a href="{{ url_for('edit_day', day_str=next_day.strftime('%Y-%m-%d'), offset=next_offset) }}"
+           class="btn btn-nav btn-prev-next" title="Next day">&#8594;</a>
+    </div>
+
+    <div class="cal-wrapper" id="calWrapper">
+        <button class="btn btn-cal" id="calToggle" type="button" title="Jump to date">&#128197;</button>
+        <div class="mini-cal-panel" id="miniCalPanel" hidden></div>
+    </div>
+</div>
+
+<div class="edit-layout">
+
+    <!-- TASKS (most prominent) -->
+    <section class="edit-card edit-card-todos">
+        <div class="card-header">
+            <h3>&#10003; Tasks</h3>
+            <span class="task-count">{{ todos|length }} task{% if todos|length != 1 %}s{% endif %}</span>
+        </div>
+
+        {% if todos %}
+        <ul class="todo-edit-list">
+            {% set ns = namespace(shown_done_sep=false) %}
+            {% for task in todos %}
+            {% if task.done and not ns.shown_done_sep %}
+            {% set ns.shown_done_sep = true %}
+            <li class="todo-done-sep">Completed</li>
+            {% endif %}
+            <li class="todo-edit-item{% if task.done %} done{% endif %}">
+                <form method="POST" style="display:contents">
+                    <input type="hidden" name="action" value="toggle_todo">
+                    <input type="hidden" name="todo_id" value="{{ task.id }}">
+                    <button type="submit" class="check-toggle{% if task.done %} checked{% endif %}" title="{% if task.done %}Unmark{% else %}Mark done{% endif %}">
+                        {% if task.done %}&#10003;{% endif %}
+                    </button>
+                </form>
+                <span class="todo-text">{{ task.title }}</span>
+                <form method="POST" style="display:contents">
+                    <input type="hidden" name="action" value="delete_todo">
+                    <input type="hidden" name="todo_id" value="{{ task.id }}">
+                    <button type="submit" class="btn-del" title="Remove">&#10005;</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="card-empty">No tasks yet &mdash; add one below.</p>
+        {% endif %}
+
+        <form method="POST" class="add-todo-form">
+            <input type="hidden" name="action" value="add_todo">
+            <div class="add-row">
+                <input type="text" name="todo_title" class="field" placeholder="Add a new task..." required>
+                <button type="submit" class="btn btn-add-todo">+ Add Task</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- MEETINGS -->
+    <section class="edit-card">
+        <div class="card-header">
+            <h3>&#9670; Meetings</h3>
+        </div>
+
+        {% if meetings %}
+        <div class="meetings-list-edit">
+            {% for m in meetings %}
+            <div class="meeting-edit-row">
+                <span class="cat-pill cat-{{ m.category or 'general' }}">{{ (m.category or 'general')|capitalize }}</span>
+                {% if m.time_str %}<span class="me-time">{{ m.time_str }}{% if m.time_end %} – {{ m.time_end }}{% endif %}</span>{% endif %}
+                <span class="me-title">{{ m.title }}</span>
+                {% if m.notes %}<span class="me-notes">{{ m.notes }}</span>{% endif %}
+                <form method="POST" style="display:contents">
+                    <input type="hidden" name="action" value="delete_meeting">
+                    <input type="hidden" name="meeting_id" value="{{ m.id }}">
+                    <button type="submit" class="btn-del" title="Remove">&#10005;</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="card-empty">No meetings scheduled.</p>
+        {% endif %}
+
+        <form method="POST" class="add-meeting-form">
+            <input type="hidden" name="action" value="add_meeting">
+            <div class="cat-tabs-section">
+                <span class="cat-tabs-label">Category</span>
+                <div class="cat-tabs">
+                    <label class="cat-tab cat-tab-general">
+                        <input type="radio" name="meeting_category" value="general" checked>
+                        <span>General</span>
+                    </label>
+                    <label class="cat-tab cat-tab-work">
+                        <input type="radio" name="meeting_category" value="work">
+                        <span>Work</span>
+                    </label>
+                    <label class="cat-tab cat-tab-important">
+                        <input type="radio" name="meeting_category" value="important">
+                        <span>Important</span>
+                    </label>
+                    <label class="cat-tab cat-tab-personal">
+                        <input type="radio" name="meeting_category" value="personal">
+                        <span>Personal</span>
+                    </label>
+                </div>
+            </div>
+            <div class="add-row add-meeting-row">
+                <div class="time-range-row">
+                    <input type="time" name="meeting_time" class="field field-time" title="From">
+                    <span class="time-sep">–</span>
+                    <input type="time" name="meeting_time_end" class="field field-time" title="Till">
+                </div>
+                <input type="text" name="meeting_title" class="field" placeholder="Meeting title" required>
+                <input type="text" name="meeting_notes" class="field" placeholder="Notes (optional)">
+                <button type="submit" class="btn btn-add">+ Add</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- MEALS -->
+    <section class="edit-card">
+        <div class="card-header">
+            <h3>&#9671; Meals</h3>
+            <span class="task-count">{{ meal_items|length }} item{% if meal_items|length != 1 %}s{% endif %}</span>
+        </div>
+
+        {% if meal_items %}
+        <ul class="todo-edit-list">
+            {% set ns = namespace(shown_done_sep=false) %}
+            {% for item in meal_items %}
+            {% if item.done and not ns.shown_done_sep %}
+            {% set ns.shown_done_sep = true %}
+            <li class="todo-done-sep">Eaten</li>
+            {% endif %}
+            <li class="todo-edit-item{% if item.done %} done{% endif %}">
+                <form method="POST" style="display:contents">
+                    <input type="hidden" name="action" value="toggle_meal_item">
+                    <input type="hidden" name="meal_item_id" value="{{ item.id }}">
+                    <button type="submit" class="check-toggle{% if item.done %} checked{% endif %}" title="{% if item.done %}Unmark{% else %}Mark eaten{% endif %}">
+                        {% if item.done %}&#10003;{% endif %}
+                    </button>
+                </form>
+                <span class="todo-text">{{ item.title }}</span>
+                <form method="POST" style="display:contents">
+                    <input type="hidden" name="action" value="delete_meal_item">
+                    <input type="hidden" name="meal_item_id" value="{{ item.id }}">
+                    <button type="submit" class="btn-del" title="Remove">&#10005;</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="card-empty">No meals yet &mdash; add one below.</p>
+        {% endif %}
+
+        <form method="POST" class="add-todo-form">
+            <input type="hidden" name="action" value="add_meal_item">
+            <div class="add-row">
+                <input type="text" name="meal_item_title" class="field" placeholder="Add a meal or ingredient..." required>
+                <button type="submit" class="btn btn-add-todo">+ Add</button>
+            </div>
+        </form>
+    </section>
+
+</div>
+
+<script>
+/* ── Category tabs ── */
+const catInputs = document.querySelectorAll('.cat-tab input[type="radio"]');
+function syncTabs() {
+    catInputs.forEach(inp => {
+        inp.closest('.cat-tab').classList.toggle('active', inp.checked);
+    });
+}
+catInputs.forEach(inp => inp.addEventListener('change', syncTabs));
+syncTabs();
+
+/* ── Focus preservation across POST redirect ── */
+const FOCUS_KEY = 'editFocusField';
+
+(function restoreFocus() {
+    const saved = sessionStorage.getItem(FOCUS_KEY);
+    if (!saved) return;
+    sessionStorage.removeItem(FOCUS_KEY);
+    const el = document.querySelector(`[name="${saved}"]`);
+    if (!el) return;
+    el.focus();
+    if (typeof el.selectionStart === 'number') {
+        el.selectionStart = el.selectionEnd = el.value.length;
+    }
+})();
+
+let lastFocusedField = null;
+document.querySelectorAll('input[type="text"], input[type="time"], textarea').forEach(el => {
+    el.addEventListener('focus', () => { lastFocusedField = el.name; });
+});
+document.querySelectorAll('form').forEach(form => {
+    form.addEventListener('submit', () => {
+        if (lastFocusedField) sessionStorage.setItem(FOCUS_KEY, lastFocusedField);
+    });
+});
+
+/* ── Mini calendar ── */
+(function() {
+    const TODAY    = new Date({{ today.year }}, {{ today.month - 1 }}, {{ today.day }});
+    const CURRENT  = new Date({{ day_date.year }}, {{ day_date.month - 1 }}, {{ day_date.day }});
+    const MONTHS   = ['January','February','March','April','May','June',
+                      'July','August','September','October','November','December'];
+    const DAY_HDRS = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+
+    let viewYear  = CURRENT.getFullYear();
+    let viewMonth = CURRENT.getMonth();
+
+    const panel  = document.getElementById('miniCalPanel');
+    const toggle = document.getElementById('calToggle');
+
+    function getMondayOf(dt) {
+        const d = new Date(dt);
+        const dow = d.getDay();
+        d.setDate(d.getDate() - (dow === 0 ? 6 : dow - 1));
+        d.setHours(0, 0, 0, 0);
+        return d;
+    }
+    function weekOffset(d) {
+        return Math.round((getMondayOf(d) - getMondayOf(TODAY)) / 604800000);
+    }
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function toDateStr(d) {
+        return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+    }
+
+    function render() {
+        const first   = new Date(viewYear, viewMonth, 1);
+        const dow     = first.getDay();
+        const startOff = dow === 0 ? 6 : dow - 1;
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+        const todayStr   = toDateStr(TODAY);
+        const currentStr = toDateStr(CURRENT);
+
+        let html = `<div class="mc-header">
+            <button class="mc-nav" id="mcPrev">&#8592;</button>
+            <span class="mc-month">${MONTHS[viewMonth]} ${viewYear}</span>
+            <button class="mc-nav" id="mcNext">&#8594;</button>
+        </div><div class="mc-grid">`;
+
+        DAY_HDRS.forEach(h => { html += `<div class="mc-day-hdr">${h}</div>`; });
+        for (let i = 0; i < startOff; i++) html += `<div class="mc-empty"></div>`;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const d   = new Date(viewYear, viewMonth, day);
+            const str = toDateStr(d);
+            const past = d.getTime() < TODAY.getTime();
+
+            if (past) {
+                html += `<div class="mc-cell mc-past">${day}</div>`;
+            } else {
+                const off = weekOffset(d);
+                let cls = 'mc-cell mc-active';
+                if (str === currentStr) cls += ' mc-selected';
+                else if (str === todayStr) cls += ' mc-today';
+                html += `<a class="${cls}" href="/edit/${str}?offset=${off}">${day}</a>`;
+            }
+        }
+        html += `</div>`;
+        panel.innerHTML = html;
+
+        document.getElementById('mcPrev').addEventListener('click', e => {
+            e.stopPropagation();
+            viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+            render();
+        });
+        document.getElementById('mcNext').addEventListener('click', e => {
+            e.stopPropagation();
+            viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+            render();
+        });
+    }
+
+    toggle.addEventListener('click', e => {
+        e.stopPropagation();
+        const open = !panel.hidden;
+        panel.hidden = open;
+        if (!open) render();
+    });
+
+    document.addEventListener('click', () => { panel.hidden = true; });
+    panel.addEventListener('click', e => e.stopPropagation());
+})();
+</script>
+
+{% endblock %}
