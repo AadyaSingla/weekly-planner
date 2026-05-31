@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="login-wrap">
+    <div class="login-card">
+        <div class="login-icon">&#128197;</div>
+        <h2>Weekly Planner</h2>
+        <p class="login-sub">Enter your password to continue</p>
+        <form method="POST" class="login-form">
+            <input type="password" name="password" class="field login-field"
+                   placeholder="Password" autofocus required autocomplete="current-password">
+            {% if error %}
+            <p class="login-error">{{ error }}</p>
+            {% endif %}
+            <button type="submit" class="btn btn-login">Unlock</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
