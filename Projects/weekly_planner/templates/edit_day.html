@@ -2,7 +2,7 @@
 {% block content %}
 
 <div class="edit-header">
-    <a href="{{ url_for('index', offset=offset) }}" class="btn btn-back">&#8592; Back</a>
+    <a href="{{ url_for('index', offset=offset) }}" class="btn btn-back">&#8592; Back to Week</a>
 
     <div class="edit-title-nav">
         <a href="{{ url_for('edit_day', day_str=prev_day.strftime('%Y-%m-%d'), offset=prev_offset) }}"
@@ -119,9 +119,9 @@
             </div>
             <div class="add-row add-meeting-row">
                 <div class="time-range-row">
-                    <input type="time" name="meeting_time" class="field field-time" title="From">
+                    <input type="text" name="meeting_time" class="field field-time" placeholder="HH:MM" inputmode="numeric" title="From">
                     <span class="time-sep">–</span>
-                    <input type="time" name="meeting_time_end" class="field field-time" title="Till">
+                    <input type="text" name="meeting_time_end" class="field field-time" placeholder="HH:MM" inputmode="numeric" title="Till">
                 </div>
                 <input type="text" name="meeting_title" class="field" placeholder="Meeting title" required>
                 <input type="text" name="meeting_notes" class="field" placeholder="Notes (optional)">

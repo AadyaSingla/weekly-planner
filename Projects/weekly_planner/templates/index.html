@@ -2,7 +2,7 @@
 {% block content %}
 
 <div class="week-nav">
-    <a href="{{ url_for('index', offset=offset - 1) }}" class="btn btn-nav">&#8592; Prev</a>
+    {% if offset > 0 %}<a href="{{ url_for('index', offset=offset - 1) }}" class="btn btn-nav">&#8592; Prev</a>{% endif %}
     <span class="week-label">
         {{ week_start.strftime('%d %b') }} &ndash; {{ week_end.strftime('%d %b %Y') }}
         {% if offset == 0 %}<span class="badge badge-today">This Week</span>{% endif %}
@@ -106,6 +106,15 @@
 </div>
 
 <script>
+// Make entire day row clickable on mobile (tap tasks/meetings/meals to open edit)
+document.querySelectorAll('.day-row').forEach(row => {
+    const link = row.querySelector('a.day-col');
+    if (!link) return;
+    row.querySelectorAll('.todos-col, .meetings-col, .meals-col').forEach(col => {
+        col.addEventListener('click', () => { window.location.href = link.href; });
+    });
+});
+
 const mfBtns = document.querySelectorAll('.mf-btn');
 mfBtns.forEach(btn => {
     btn.addEventListener('click', () => {

@@ -852,6 +852,7 @@ main { padding: 20px 28px; max-width: 1600px; }
         padding: 10px 14px;
         display: block;
         width: 100%;
+        cursor: pointer;
     }
     .todos-col {
         background: var(--teal-lighter);

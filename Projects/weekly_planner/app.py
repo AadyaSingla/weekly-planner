@@ -108,7 +108,9 @@ def index():
     today = date.today()
     week_start = get_week_start(today) + timedelta(weeks=offset)
     week_dates = get_week_dates(week_start)
-    days = build_week_data(week_dates)
+    all_days = build_week_data(week_dates)
+    # Only show today and future days
+    days = [d for d in all_days if d['date'] >= today]
     return render_template('index.html',
                            days=days,
                            week_start=week_start,
